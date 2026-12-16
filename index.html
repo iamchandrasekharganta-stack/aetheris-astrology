@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHERIS // Quantum Astrological Observatory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Full-bleed Pure Black Universe with Moving Tiny Star-Line Objects -->
+  <canvas id="starline-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Radial Obsidian Vignette -->
+  <div class="void-vignette" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" aria-label="Aetheris Quantum Astrology">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="16" stroke="url(#navSilver)" stroke-width="1" stroke-dasharray="3 2" />
+            <circle cx="18" cy="18" r="10.5" stroke="url(#navGold)" stroke-width="1.2" />
+            <path d="M18 3V33M3 18H33" stroke="url(#navSilver)" stroke-width="0.6" opacity="0.65" />
+            <polygon points="18,10 22,18 18,26 14,18" stroke="url(#navGold)" stroke-width="1" fill="rgba(230,190,104,0.14)" />
+            <circle cx="18" cy="18" r="2.2" fill="#FFF1C7" />
+            <defs>
+              <linearGradient id="navSilver" x1="0" y1="0" x2="36" y2="36">
+                <stop offset="0%" stop-color="#F2F6FC" />
+                <stop offset="100%" stop-color="#6F7B90" />
+              </linearGradient>
+              <linearGradient id="navGold" x1="0" y1="0" x2="36" y2="36">
+                <stop offset="0%" stop-color="#FFF0C2" />
+                <stop offset="50%" stop-color="#E2B95F" />
+                <stop offset="100%" stop-color="#8C621B" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-wordmark">
+          <span class="brand-title">AETHERIS</span>
+          <span class="brand-sub">QUANTUM EPHEMERIS</span>
+        </span>
+      </a>
+
+      <div class="topbar-telemetry" aria-live="polite">
+        <span class="pulse-dot"></span>
+        <span class="telemetry-item">Q-CORE <strong id="nav-coherence">99.42%</strong></span>
+        <span class="telemetry-sep">/</span>
+        <span class="telemetry-item">MODE <strong id="nav-mode">TROPICAL</strong></span>
+        <span class="telemetry-sep">/</span>
+        <span class="telemetry-item">EPOCH <strong id="nav-epoch">LIVE UTC</strong></span>
+      </div>
+
+      <nav class="topbar-nav" aria-label="Primary">
+        <a href="#ephemeris" class="nav-link">Ephemeris</a>
+        <a href="#resonance" class="nav-link">Resonance</a>
+        <a href="#architecture" class="nav-link">Architecture</a>
+        <button id="audio-toggle" class="btn-icon-pill" type="button" title="Toggle Mechanical Audio Feedback" aria-pressed="false">
+          <span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span id="audio-label">SOUND OFF</span>
+        </button>
+        <a href="#calibrate" class="btn-topbar-cta">Initialize Core</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+      <div class="hero-grid">
+        <!-- Left Column: Editorial Command & Natal Calibration -->
+        <div class="hero-editorial">
+          <div class="eyebrow-pill">
+            <span class="eyebrow-star">✦</span>
+            <span>QUANTUM CELESTIAL COMPUTATION · J2000.0</span>
+          </div>
+
+          <h1 class="hero-headline">
+            <span class="line-silver">DECODE YOUR</span>
+            <span class="line-gold">COSMIC</span>
+            <span class="line-silver">ARCHITECTURE.</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Sub-arcsecond planetary ephemeris fused with multi-axis quantum coherence modeling.
+            Turn the dials to traverse cosmic epochs or compute your instantaneous natal wavefunction.
+          </p>
+
+          <!-- Interactive Quick Natal Calibration Panel -->
+          <form id="calibrate" class="calibration-panel" autocomplete="off">
+            <div class="panel-chrome-bar">
+              <span class="chrome-label">NATAL QUANTUM CALIBRATOR</span>
+              <div class="preset-chips" role="group" aria-label="Epoch Presets">
+                <button type="button" class="preset-chip is-active" data-preset="now">Live Sky</button>
+                <button type="button" class="preset-chip" data-preset="solstice">Solstice</button>
+                <button type="button" class="preset-chip" data-preset="eclipse">Eclipse</button>
+              </div>
+            </div>
+
+            <div class="calibration-inputs">
+              <label class="field-box">
+                <span class="field-label">DATE (UTC)</span>
+                <input id="birth-date" type="date" class="field-input" />
+              </label>
+              <label class="field-box">
+                <span class="field-label">TIME</span>
+                <input id="birth-time" type="time" class="field-input" />
+              </label>
+              <label class="field-box">
+                <span class="field-label">OBSERVATORY</span>
+                <select id="birth-city" class="field-input">
+                  <option value="40.7128,-74.0060">New York (40.7°N)</option>
+                  <option value="51.5074,-0.1278">London (51.5°N)</option>
+                  <option value="35.6762,139.6503">Tokyo (35.7°N)</option>
+                  <option value="48.8566,2.3522">Paris (48.9°N)</option>
+                  <option value="34.0522,-118.2437">Los Angeles (34.1°N)</option>
+                  <option value="19.0760,72.8777">Mumbai (19.1°N)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="calibration-actions">
+              <button id="compute-btn" type="submit" class="btn-quantum-gold">
+                <span class="btn-shine" aria-hidden="true"></span>
+                <span class="btn-glyph">◈</span>
+                <span>COMPUTE ALIGNMENT</span>
+              </button>
+              <button id="surge-btn" type="button" class="btn-quantum-silver">
+                <span>OVERCLOCK CORE</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Live Quantum Signature Summary Card -->
+          <div id="signature-card" class="signature-card" aria-live="polite">
+            <div class="sig-cell">
+              <span class="sig-label">SOLAR VECTOR</span>
+              <strong id="sig-sun" class="sig-val gold-text">--° --</strong>
+            </div>
+            <div class="sig-divider"></div>
+            <div class="sig-cell">
+              <span class="sig-label">LUNAR PHASE NODE</span>
+              <strong id="sig-moon" class="sig-val silver-text">--° --</strong>
+            </div>
+            <div class="sig-divider"></div>
+            <div class="sig-cell">
+              <span class="sig-label">ASCENDANT LOCK</span>
+              <strong id="sig-asc" class="sig-val silver-text">--° --</strong>
+            </div>
+            <div class="sig-divider"></div>
+            <div class="sig-cell">
+              <span class="sig-label">ENTANGLEMENT</span>
+              <strong id="sig-coherence" class="sig-val gold-text">99.4%</strong>
+            </div>
+          </div>
+
+          <!-- Inline Quantum Natal Blueprint Panel (expands smoothly on Compute Alignment without overlapping knobs) -->
+          <aside id="blueprint-drawer" class="blueprint-drawer" aria-hidden="true">
+            <div class="drawer-header">
+              <span class="drawer-kicker">QUANTUM NATAL BLUEPRINT LOCKED</span>
+              <button id="drawer-close" type="button" class="drawer-close" aria-label="Close Blueprint">✕</button>
+            </div>
+            <h3 id="drawer-title" class="drawer-title">Solar Core Calibration</h3>
+            <p id="drawer-summary" class="drawer-summary"></p>
+            <div id="drawer-metrics" class="drawer-metrics"></div>
+          </aside>
+        </div>
+
+        <!-- Right Column: Photorealistic 3D Silver & Gold Cryogenic Quantum Chandelier + Interactive Knobs -->
+        <div class="hero-machine-column">
+          <div class="machine-stage" id="machine-stage">
+            <!-- Subtle Atmospheric Rim Glow -->
+            <div class="machine-aura" aria-hidden="true"></div>
+
+            <!-- Photorealistic Three.js PBR Quantum Chandelier Canvas -->
+            <canvas id="quantum-core-canvas"></canvas>
+
+            <!-- Minimal Corner Telemetry Hairlines (No Obstruction) -->
+            <div class="callout callout-tl">
+              <span class="callout-tag">CRYO-STAGE</span>
+              <span class="callout-readout" id="callout-qubits">2048 QUBITS · 14.1mK</span>
+            </div>
+            <div class="callout callout-tr">
+              <span class="callout-tag">PRIMARY ASPECT</span>
+              <span class="callout-readout" id="callout-aspect">☉ △ ♃ · 0.42°</span>
+            </div>
+            <div class="callout callout-bl">
+              <span class="callout-tag">SIDEREAL GMST</span>
+              <span class="callout-readout" id="callout-gmst">284.19°</span>
+            </div>
+            <div class="callout callout-br">
+              <span class="callout-tag">FOCUS</span>
+              <span class="callout-readout" id="callout-body">ALL HARMONICS</span>
+            </div>
+
+            <!-- Interactive 3D Camera Framing Selector -->
+            <div class="cam-preset-bar" role="group" aria-label="Chandelier Camera View">
+              <button type="button" class="cam-btn is-active" data-cam="full">FULL ARRAY</button>
+              <button type="button" class="cam-btn" data-cam="core">CORE COILS</button>
+              <button type="button" class="cam-btn" data-cam="gimbal">GIMBAL</button>
+              <button type="button" class="cam-btn" data-cam="mixing">MIXING CHAMBER</button>
+            </div>
+          </div>
+
+          <!-- Interactive Machined Silver & Gold Rotary Hardware Console -->
+          <div class="knob-console" aria-label="Quantum Hardware Rotary Controls">
+            <div class="knob-console-header">
+              <span class="console-tag">QUANTUM HARDWARE INTERFACE</span>
+              <span class="console-hint">DRAG 3D CHANDELIER TO ORBIT · TURN DIALS</span>
+            </div>
+
+            <div class="oscilloscope-wrap" aria-hidden="true">
+              <canvas id="oscilloscope-canvas"></canvas>
+            </div>
+
+            <div class="knob-grid">
+              <!-- Knob 1: Temporal Epoch Scrub -->
+              <div class="knob-unit" data-knob="epoch">
+                <div class="knob-housing" role="slider" tabindex="0" aria-label="Temporal Epoch Offset" aria-valuemin="-1825" aria-valuemax="1825" aria-valuenow="0">
+                  <svg class="knob-arc-svg" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="44" class="knob-track-bg" />
+                    <circle cx="50" cy="50" r="44" class="knob-track-arc gold-arc" id="arc-epoch" />
+                  </svg>
+                  <div class="knob-dial knob-silver-gold" id="dial-epoch">
+                    <span class="knob-knurl"></span>
+                    <span class="knob-cap"></span>
+                    <span class="knob-needle gold-needle"></span>
+                  </div>
+                </div>
+                <div class="knob-meta">
+                  <span class="knob-title">EPOCH SCRUB</span>
+                  <strong class="knob-value" id="val-epoch">+0.00 YRS</strong>
+                </div>
+              </div>
+
+              <!-- Knob 2: Harmonic Frequency -->
+              <div class="knob-unit" data-knob="harmonic">
+                <div class="knob-housing" role="slider" tabindex="0" aria-label="Harmonic Frequency" aria-valuemin="1" aria-valuemax="12" aria-valuenow="4">
+                  <svg class="knob-arc-svg" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="44" class="knob-track-bg" />
+                    <circle cx="50" cy="50" r="44" class="knob-track-arc silver-arc" id="arc-harmonic" />
+                  </svg>
+                  <div class="knob-dial knob-gold-silver" id="dial-harmonic">
+                    <span class="knob-knurl"></span>
+                    <span class="knob-cap"></span>
+                    <span class="knob-needle silver-needle"></span>
+                  </div>
+                </div>
+                <div class="knob-meta">
+                  <span class="knob-title">HARMONICS</span>
+                  <strong class="knob-value" id="val-harmonic">4.0 Hz</strong>
+                </div>
+              </div>
+
+              <!-- Knob 3: Frame Calibration (Tropical / Sidereal / Draconic) -->
+              <div class="knob-unit" data-knob="mode">
+                <div class="knob-housing" role="slider" tabindex="0" aria-label="Zodiac Frame Calibration" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0">
+                  <svg class="knob-arc-svg" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="44" class="knob-track-bg" />
+                    <circle cx="50" cy="50" r="44" class="knob-track-arc gold-arc" id="arc-mode" />
+                  </svg>
+                  <div class="knob-dial knob-silver-gold" id="dial-mode">
+                    <span class="knob-knurl"></span>
+                    <span class="knob-cap"></span>
+                    <span class="knob-needle gold-needle"></span>
+                  </div>
+                </div>
+                <div class="knob-meta">
+                  <span class="knob-title">ZODIAC FRAME</span>
+                  <strong class="knob-value" id="val-mode">TROPICAL</strong>
+                </div>
+              </div>
+
+              <!-- Knob 4: Qubit Coherence Amplifier -->
+              <div class="knob-unit" data-knob="coherence">
+                <div class="knob-housing" role="slider" tabindex="0" aria-label="Quantum Coherence Depth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65">
+                  <svg class="knob-arc-svg" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="44" class="knob-track-bg" />
+                    <circle cx="50" cy="50" r="44" class="knob-track-arc gold-arc" id="arc-coherence" />
+                  </svg>
+                  <div class="knob-dial knob-gold-silver" id="dial-coherence">
+                    <span class="knob-knurl"></span>
+                    <span class="knob-cap"></span>
+                    <span class="knob-needle gold-needle"></span>
+                  </div>
+                </div>
+                <div class="knob-meta">
+                  <span class="knob-title">QUBIT DEPTH</span>
+                  <strong class="knob-value" id="val-coherence">2048 Q</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE EPHEMERIS TELEMETRY STRIP -->
+    <section id="ephemeris" class="ephemeris-strip-section">
+      <div class="section-shell">
+        <div class="strip-header">
+          <div class="strip-title-wrap">
+            <span class="mono-kicker">00 // LIVE QUANTUM EPHEMERIS</span>
+            <h2 class="strip-heading">Planetary State Vector</h2>
+          </div>
+          <div class="strip-status">
+            <span id="ephemeris-timestamp" class="mono-timestamp">UTC --</span>
+          </div>
+        </div>
+
+        <div id="planet-telemetry-grid" class="planet-telemetry-grid">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <!-- Aspect Matrix Insights (updates dynamically on Compute Alignment or Knob turns) -->
+        <div class="aspect-bar">
+          <span class="aspect-bar-label">ACTIVE QUANTUM ASPECTS</span>
+          <div id="aspect-pills" class="aspect-pills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUANTUM RESONANCE MATRIX & NATAL SYNTHESIS -->
+    <section id="resonance" class="resonance-section">
+      <div class="section-shell">
+        <div class="section-heading-block">
+          <span class="mono-kicker">01 // QUANTUM RESONANCE MATRIX</span>
+          <h2 class="section-title">Harmonic Aspect Radar &amp; Chart Synthesis</h2>
+        </div>
+
+        <div class="resonance-grid">
+          <div class="radar-panel">
+            <div class="radar-panel-header">
+              <span class="mono-kicker">PHASE INTERFERENCE FIELD</span>
+              <span class="radar-hint">CLICK PLANET TO ISOLATE BEAM</span>
+            </div>
+            <div class="radar-canvas-box">
+              <canvas id="radar-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="synthesis-panel">
+            <div class="synthesis-kicker-row">
+              <span class="mono-kicker">DOMINANT ARCHETYPE</span>
+              <span id="synth-coherence-badge" class="synth-badge">93.83% LOCKED</span>
+            </div>
+            <h3 id="synth-title" class="synth-title">Radiant Kinetic Vector</h3>
+            <p id="synth-brief" class="synth-brief"></p>
+            <p id="synth-narrative" class="synth-narrative"></p>
+
+            <div class="element-meters" id="element-meters">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="synth-triad-grid">
+              <div class="triad-box">
+                <span class="triad-label">SOLAR CORE</span>
+                <strong id="triad-sun" class="triad-val">--</strong>
+              </div>
+              <div class="triad-box">
+                <span class="triad-label">LUNAR NODE</span>
+                <strong id="triad-moon" class="triad-val">--</strong>
+              </div>
+              <div class="triad-box">
+                <span class="triad-label">ASCENDANT</span>
+                <strong id="triad-asc" class="triad-val">--</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THREE ARCHITECTURAL MODULES -->
+    <section id="architecture" class="modules-section">
+      <div class="section-shell">
+        <div class="section-heading-block">
+          <span class="mono-kicker">02 // SYSTEM ARCHITECTURE</span>
+          <h2 class="section-title">Precision Horology Meets Quantum Computation</h2>
+        </div>
+
+        <div class="modules-grid">
+          <article class="module-card">
+            <div class="module-top">
+              <span class="module-index">01 // NATAL WAVEFUNCTION</span>
+              <span class="module-glyph">☉</span>
+            </div>
+            <h3>Sub-Arcsecond Chart Synthesis</h3>
+            <p>
+              Resolves planetary longitudes, ecliptic intersections, and house cusps using real
+              orbital mechanics calibrated across Tropical, Sidereal, and Draconic frames.
+            </p>
+            <div class="module-micro-viz" aria-hidden="true">
+              <svg viewBox="0 0 220 44" fill="none">
+                <line x1="0" y1="22" x2="220" y2="22" stroke="rgba(201,210,224,0.22)" stroke-width="0.7" />
+                <path class="wave-anim-gold" d="M0 22 Q 27 4, 55 22 T 110 22 T 165 22 T 220 22" stroke="#E6BE68" stroke-width="1.2" />
+                <path class="wave-anim-silver" d="M0 22 Q 27 38, 55 22 T 110 22 T 165 22 T 220 22" stroke="#C9D2E0" stroke-width="0.8" stroke-dasharray="3 3" />
+              </svg>
+            </div>
+          </article>
+
+          <article class="module-card">
+            <div class="module-top">
+              <span class="module-index">02 // TEMPORAL TRANSIT ENGINE</span>
+              <span class="module-glyph">♄</span>
+            </div>
+            <h3>Continuous Epoch Traversal</h3>
+            <p>
+              Scrub seamlessly through past and future planetary alignments with zero latency.
+              Watch harmonic aspect chords snap into crystalline resonance in real time.
+            </p>
+            <div class="module-micro-viz" aria-hidden="true">
+              <svg viewBox="0 0 220 44" fill="none">
+                <circle cx="42" cy="22" r="14" stroke="#C9D2E0" stroke-width="0.9" stroke-dasharray="3 2" />
+                <circle cx="42" cy="22" r="6" stroke="#E6BE68" stroke-width="1" />
+                <line x1="64" y1="22" x2="210" y2="22" stroke="rgba(230,190,104,0.35)" stroke-width="0.8" />
+                <circle cx="112" cy="22" r="3" fill="#FFF0C2" />
+                <circle cx="158" cy="22" r="2.2" fill="#C9D2E0" />
+                <circle cx="195" cy="22" r="3.5" stroke="#E6BE68" stroke-width="1" />
+              </svg>
+            </div>
+          </article>
+
+          <article class="module-card">
+            <div class="module-top">
+              <span class="module-index">03 // QUANTUM RESONANCE</span>
+              <span class="module-glyph">◈</span>
+            </div>
+            <h3>Entangled Aspect Matrix</h3>
+            <p>
+              Weights conjunctions, trines, squares, and oppositions by exact angular orb tightness
+              to surface your chart's dominant energetic pathways.
+            </p>
+            <div class="module-micro-viz" aria-hidden="true">
+              <svg viewBox="0 0 220 44" fill="none">
+                <polygon points="30,36 52,8 74,36" stroke="#E6BE68" stroke-width="1" fill="rgba(230,190,104,0.08)" />
+                <polygon points="94,22 114,8 134,22 114,36" stroke="#C9D2E0" stroke-width="0.9" />
+                <line x1="150" y1="10" x2="210" y2="34" stroke="#E6BE68" stroke-width="0.9" />
+                <line x1="150" y1="34" x2="210" y2="10" stroke="#C9D2E0" stroke-width="0.9" />
+              </svg>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="section-shell footer-inner">
+      <div class="footer-brand">
+        <span class="brand-title">AETHERIS</span>
+        <span class="footer-note">Quantum Celestial Mechanics · Obsidian &amp; Gold Edition</span>
+      </div>
+      <div class="footer-meta">
+        <span>J2000.0 EPHEMERIS</span>
+        <span>·</span>
+        <span>REAL-TIME CLIENT COMPUTE</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

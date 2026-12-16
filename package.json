@@ -1,0 +1,13 @@
+{
+  "name": "aetheris-quantum-astrology",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cinematic quantum-astrolabe first page UX for Aetheris Astrology",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}
